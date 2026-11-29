@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ren's Run — 3-Lane Endless Runner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Ren's Run 3-lane endless runner game"></canvas>
+
+    <!-- Speed Surge Vignette & Banner -->
+    <div id="speedSurgeFlash" class="speed-surge-flash hidden" aria-live="polite">
+      <div class="surge-badge">
+        <span class="surge-icon">&#9889;</span>
+        <span id="surgeText">SPEED UP! TIER 2</span>
+      </div>
+    </div>
+
+    <!-- Top HUD (visible during gameplay) -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="stat-pill score-pill">
+          <span class="stat-label">SCORE</span>
+          <span id="hudScore" class="stat-value">000000</span>
+        </div>
+        <div class="stat-pill coins-pill">
+          <span class="coin-dot"></span>
+          <span id="hudCoins" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="speed-card">
+          <div class="speed-header">
+            <span id="hudSpeedLevel" class="speed-tier">SPEED x1.00</span>
+            <span id="hudNextBoost" class="speed-countdown">Next boost: 20.0s</span>
+          </div>
+          <div class="speed-bar-track">
+            <div id="hudSpeedProgress" class="speed-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btnToggleTouchHud" class="icon-btn" title="Toggle Touch Buttons" aria-label="Toggle Touch Buttons">
+          <span id="touchIconHud">&#128170;</span>
+        </button>
+        <button id="btnFullscreenHud" class="icon-btn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          <span id="fullscreenIconHud">&#x26F6;</span>
+        </button>
+        <button id="btnAudioHud" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+          <span id="audioIconHud">&#128266;</span>
+        </button>
+        <button id="btnPause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">
+          &#10074;&#10074;
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Dual-Thumb Touch Controls -->
+    <div id="touchControls" class="touch-controls hidden">
+      <div class="touch-zone touch-left">
+        <button class="ctrl-btn ctrl-left" data-action="left" aria-label="Move Left">
+          <span>&#9664;</span>
+          <small>LEFT</small>
+        </button>
+        <button class="ctrl-btn ctrl-right" data-action="right" aria-label="Move Right">
+          <span>&#9654;</span>
+          <small>RIGHT</small>
+        </button>
+      </div>
+      <div class="touch-zone touch-right">
+        <button class="ctrl-btn ctrl-jump" data-action="jump" aria-label="Jump">
+          <span>&#9650;</span>
+          <small>JUMP</small>
+        </button>
+        <button class="ctrl-btn ctrl-slide" data-action="slide" aria-label="Slide">
+          <span>&#9660;</span>
+          <small>SLIDE</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- Start / Title Screen + Hat Customiser -->
+    <section id="startScreen" class="overlay-screen">
+      <div class="start-layout">
+        <div class="hero-card">
+          <div class="game-tag">3-LANE ENDLESS RUNNER</div>
+          <h1 class="game-title">REN'S <span>RUN</span></h1>
+          <p class="game-subtitle">
+            Sprint with <strong>Ren</strong> — short stride, custom hat, trusty crossbody bag!
+            Dodge across 3 lanes, leap barriers, slide under gates, and survive the
+            <strong>20-second speed surges</strong>.
+          </p>
+
+          <div class="best-stats-row">
+            <div class="mini-stat">
+              <span class="mini-label">HIGH SCORE</span>
+              <strong id="menuBestScore">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">TOTAL COINS</span>
+              <strong id="menuTotalCoins">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">TOP SPEED</span>
+              <strong id="menuBestTier">x1.00</strong>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="btnStartGame" class="primary-btn">
+              <span>START RUNNING</span>
+              <kbd>SPACE / ENTER</kbd>
+            </button>
+            <button id="btnAudioMenu" class="secondary-btn" aria-label="Toggle Sound">
+              Sound: <strong id="audioLabelMenu">ON</strong>
+            </button>
+            <button id="btnTouchToggleMenu" class="secondary-btn" aria-label="Toggle On-screen Touch Controls">
+              Buttons: <strong id="touchLabelMenu">ON</strong>
+            </button>
+            <button id="btnFullscreenMenu" class="secondary-btn icon-only" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+              &#x26F6;
+            </button>
+          </div>
+
+          <div class="controls-legend">
+            <div class="legend-item"><kbd>A</kbd><kbd>&larr;</kbd> / <kbd>D</kbd><kbd>&rarr;</kbd> Switch Lanes</div>
+            <div class="legend-item"><kbd>W</kbd><kbd>&uarr;</kbd><kbd>Space</kbd> Jump</div>
+            <div class="legend-item"><kbd>S</kbd><kbd>&darr;</kbd> Slide / Fast-Drop</div>
+            <div class="legend-item"><span class="touch-pill">&#128241; Mobile:</span> Swipe in any direction or use Dual-Thumb buttons</div>
+          </div>
+        </div>
+
+        <!-- Ren's Custom Hat & Gear Workshop -->
+        <aside class="customiser-card" aria-label="Customize Ren's Hat and Bag">
+          <div class="customiser-header">
+            <h2>Ren's Hat Workshop</h2>
+            <span class="preview-hint">Live 3D Preview Behind</span>
+          </div>
+
+          <div class="preview-stage-wrap">
+            <canvas id="previewCanvas" width="240" height="220" aria-label="3D Preview of Ren"></canvas>
+            <div class="character-caption">
+              <strong>Ren</strong> &bull; Short Runner &bull; Crossbody Bag
+            </div>
+          </div>
+
+          <div class="custom-group">
+            <label class="group-label">Hat Style</label>
+            <div id="hatStyleGroup" class="chip-row">
+              <button type="button" class="chip active" data-style="cap">Cap</button>
+              <button type="button" class="chip" data-style="bucket">Bucket</button>
+              <button type="button" class="chip" data-style="fedora">Explorer</button>
+              <button type="button" class="chip" data-style="beanie">Beanie</button>
+              <button type="button" class="chip" data-style="kasa">Straw Kasa</button>
+            </div>
+          </div>
+
+          <div class="custom-row-split">
+            <div class="custom-group">
+              <label class="group-label">Hat Color</label>
+              <div id="hatColorGroup" class="swatch-row">
+                <button type="button" class="swatch active" data-color="#ef4444" style="--sw:#ef4444" aria-label="Crimson Red"></button>
+                <button type="button" class="swatch" data-color="#f59e0b" style="--sw:#f59e0b" aria-label="Amber Gold"></button>
+                <button type="button" class="swatch" data-color="#10b981" style="--sw:#10b981" aria-label="Emerald"></button>
+                <button type="button" class="swatch" data-color="#3b82f6" style="--sw:#3b82f6" aria-label="Cobalt Blue"></button>
+                <button type="button" class="swatch" data-color="#8b5cf6" style="--sw:#8b5cf6" aria-label="Violet"></button>
+                <button type="button" class="swatch" data-color="#1e293b" style="--sw:#1e293b" aria-label="Midnight"></button>
+              </div>
+            </div>
+
+            <div class="custom-group">
+              <label class="group-label">Trim &amp; Band</label>
+              <div id="hatTrimGroup" class="swatch-row">
+                <button type="button" class="swatch active" data-trim="#fbbf24" style="--sw:#fbbf24" aria-label="Gold Trim"></button>
+                <button type="button" class="swatch" data-trim="#ffffff" style="--sw:#ffffff" aria-label="White Trim"></button>
+                <button type="button" class="swatch" data-trim="#22d3ee" style="--sw:#22d3ee" aria-label="Cyan Trim"></button>
+                <button type="button" class="swatch" data-trim="#f43f5e" style="--sw:#f43f5e" aria-label="Rose Trim"></button>
+                <button type="button" class="swatch" data-trim="#111827" style="--sw:#111827" aria-label="Obsidian Trim"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="custom-row-split">
+            <div class="custom-group">
+              <label class="group-label">Hat Emblem / Patch</label>
+              <div id="hatBadgeGroup" class="chip-row">
+                <button type="button" class="chip active" data-badge="star">&#9733; Star</button>
+                <button type="button" class="chip" data-badge="bolt">&#9889; Bolt</button>
+                <button type="button" class="chip" data-badge="ren">R Badge</button>
+                <button type="button" class="chip" data-badge="crown">&#9819; Crown</button>
+              </div>
+            </div>
+
+            <div class="custom-group">
+              <label class="group-label">Crossbody Bag</label>
+              <div id="bagColorGroup" class="swatch-row">
+                <button type="button" class="swatch active" data-bag="#92400e" style="--sw:#92400e" aria-label="Saddle Leather"></button>
+                <button type="button" class="swatch" data-bag="#1f2937" style="--sw:#1f2937" aria-label="Tactical Charcoal"></button>
+                <button type="button" class="swatch" data-bag="#0f766e" style="--sw:#0f766e" aria-label="Teal Canvas"></button>
+                <button type="button" class="swatch" data-bag="#be123c" style="--sw:#be123c" aria-label="Berry Satchel"></button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Pause Modal -->
+    <section id="pauseScreen" class="overlay-screen modal-backdrop hidden">
+      <div class="modal-card">
+        <h2>Run Paused</h2>
+        <p>Take a breather! Ren is holding onto his hat.</p>
+        <div class="modal-actions">
+          <button id="btnResume" class="primary-btn">RESUME RUN</button>
+          <button id="btnQuitToMenu" class="secondary-btn">HAT WORKSHOP / MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Modal -->
+    <section id="gameOverScreen" class="overlay-screen modal-backdrop hidden">
+      <div class="modal-card gameover-card">
+        <div id="newRecordBadge" class="record-badge hidden">NEW HIGH SCORE!</div>
+        <h2>WIPEOUT!</h2>
+        <p id="crashReasonText" class="crash-reason">Ren clipped an obstacle!</p>
+
+        <div class="summary-grid">
+          <div class="summary-box">
+            <span>DISTANCE SCORE</span>
+            <strong id="finalScore">0</strong>
+          </div>
+          <div class="summary-box">
+            <span>COINS GRABBED</span>
+            <strong id="finalCoins">0</strong>
+          </div>
+          <div class="summary-box">
+            <span>TIME SURVIVED</span>
+            <strong id="finalTime">0.0s</strong>
+          </div>
+          <div class="summary-box">
+            <span>PEAK SPEED</span>
+            <strong id="finalSpeed">x1.00</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btnRetry" class="primary-btn">RUN AGAIN <kbd>SPACE</kbd></button>
+          <button id="btnMenuFromOver" class="secondary-btn">CUSTOMIZE HAT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
